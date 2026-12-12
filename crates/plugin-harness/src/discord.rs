@@ -98,6 +98,9 @@ pub struct Discord {
    favorites: Vec<String>,
    /// The friends who are online.
    online:    Vec<u64>,
+   /// The account's friends, friend requests and blocks: the user, the
+   /// relationship's type and when it started, if Phoenix keeps that.
+   related:   Vec<(u64, u8, Option<String>)>,
    /// Others do not see what the account plays.
    hidden:    bool,
    /// The language Discord is set to, American English when empty.
@@ -414,6 +417,13 @@ impl Discord {
       self.online.push(user);
    }
 
+   /// Gives the account a relationship of `kind` with `user` that started at
+   /// `since`, replacing any it had.
+   pub fn relate(&mut self, user: u64, kind: u8, since: Option<&str>) {
+      self.related.retain(|(known, ..)| *known != user);
+      self.related.push((user, kind, since.map(str::to_owned)));
+   }
+
    pub const fn shows_game(&self) -> bool {
       !self.hidden
    }
@@ -620,6 +630,18 @@ impl Discord {
             flags:    0,
             position: 0,
          })?);
+      }
+      for (user, kind, since) in &self.related {
+         rows.push(Row::new(
+            Table::Relationships,
+            cache::key(*user),
+            &cache::Relationship {
+               id:      user.to_string(),
+               user_id: user.to_string(),
+               kind:    *kind,
+               since:   since.clone(),
+            },
+         )?);
       }
       Ok(rows)
    }

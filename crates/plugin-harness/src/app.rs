@@ -1474,6 +1474,28 @@ impl User {
    pub fn befriend(self) {
       RECORDER.discord(|discord| discord.befriend(self.0));
    }
+
+   /// Makes them a friend of the account since `since`, an RFC 3339 time like
+   /// Discord's `2021-03-12T18:20:00.000000+00:00`.
+   pub fn friend_since(self, since: &str) {
+      RECORDER.discord(|discord| discord.relate(self.0, 1, Some(since)));
+   }
+
+   /// Has them send the account a friend request at `since`.
+   pub fn requested_on(self, since: &str) {
+      RECORDER.discord(|discord| discord.relate(self.0, 3, Some(since)));
+   }
+
+   /// Has the account send them a friend request. Phoenix keeps no time for
+   /// one.
+   pub fn requested_by_me(self) {
+      RECORDER.discord(|discord| discord.relate(self.0, 4, None));
+   }
+
+   /// Makes the account block them since `since`.
+   pub fn blocked_since(self, since: &str) {
+      RECORDER.discord(|discord| discord.relate(self.0, 2, Some(since)));
+   }
 }
 
 fn stream_frame(user: u64) -> String {

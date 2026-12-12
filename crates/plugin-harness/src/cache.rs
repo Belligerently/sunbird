@@ -21,16 +21,18 @@ pub enum Table {
    Users,
    Members,
    Messages,
+   Relationships,
 }
 
 impl Table {
-   const ALL: [Self; 6] = [
+   const ALL: [Self; 7] = [
       Self::Meta,
       Self::Guilds,
       Self::Channels,
       Self::Users,
       Self::Members,
       Self::Messages,
+      Self::Relationships,
    ];
 
    const fn name(self) -> &'static str {
@@ -41,6 +43,7 @@ impl Table {
          Self::Users => "users",
          Self::Members => "members",
          Self::Messages => "messages",
+         Self::Relationships => "relationships",
       }
    }
 }
@@ -106,6 +109,17 @@ pub struct Member {
    pub mute:                         bool,
    pub pending:                      bool,
    pub flags:                        u64,
+}
+
+/// A friend, friend request or block. An outgoing request has no `since`.
+#[derive(Serialize, Deserialize)]
+pub struct Relationship {
+   pub id:      String,
+   pub user_id: String,
+   #[serde(rename = "type")]
+   pub kind:    u8,
+   #[serde(skip_serializing_if = "Option::is_none")]
+   pub since:   Option<String>,
 }
 
 /// One row: its table, key and JSON value.
